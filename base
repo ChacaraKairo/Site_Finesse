@@ -1,0 +1,348 @@
+base import React, { useState, useEffect } from 'react';
+import { 
+  Instagram, MessageCircle, Camera, Calendar, Star, ChevronDown, 
+  ChevronUp, Menu, X, MapPin, Heart, Cake, Baby, Users, Send, Clock
+} from 'lucide-react';
+
+// --- COMPONENTE: MODAL DE FORMULÁRIO ---
+const BudgetModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Dados capturados! Em breve faremos a integração com Telegram/Email.");
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
+      <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+        <div className="bg-pink-600 p-6 text-white flex justify-between items-center">
+          <div>
+            <h3 className="text-2xl font-serif">Solicitar Orçamento</h3>
+            <p className="text-pink-100 text-sm">Responda em 1 minuto e entraremos em contato.</p>
+          </div>
+          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-full transition-colors">
+            <X size={24} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Seu Nome</label>
+              <input required type="text" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-pink-500 outline-none transition-all" placeholder="Ex: Maria Silva" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">WhatsApp</label>
+              <input required type="tel" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-pink-500 outline-none transition-all" placeholder="(00) 00000-0000" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Evento</label>
+            <select className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-pink-500 outline-none transition-all">
+              <option>Festa Infantil</option>
+              <option>Batizado</option>
+              <option>Ensaio Lifestyle (Família)</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Data Prevista</label>
+            <input type="date" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-pink-500 outline-none transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Conte um pouco sobre o evento</label>
+            <textarea rows="3" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-pink-500 outline-none transition-all" placeholder="Local, tema, número de convidados..."></textarea>
+          </div>
+          <button type="submit" className="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-pink-200 transition-all flex items-center justify-center gap-2">
+            <Send size={18} /> ENVIAR SOLICITAÇÃO
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// --- COMPONENTE: ITEM DE FAQ ---
+const FAQItem = ({ question, answer }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="border-b border-gray-100 py-5">
+      <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
+        <span className="text-lg font-medium text-gray-800">{question}</span>
+        {isOpen ? <ChevronUp className="text-pink-500" /> : <ChevronDown className="text-gray-400" />}
+      </button>
+      {isOpen && <div className="mt-3 text-gray-600 leading-relaxed animate-in slide-in-from-top-2 duration-300">{answer}</div>}
+    </div>
+  );
+};
+
+const App = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // FUNÇÃO PARA ROLAGEM SUAVE
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setIsMenuOpen(false); // Fecha o menu mobile se estiver aberto
+  };
+
+  const whatsappUrl = "https://wa.me/5500000000000";
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-gray-900 overflow-x-hidden">
+      
+      {/* Estilo global para garantir que o scroll nativo também seja suave se possível */}
+      <style>{`
+        html { scroll-behavior: smooth; }
+      `}</style>
+      
+      <BudgetModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+      {/* --- NAVBAR --- */}
+      <nav className={`fixed w-full z-50 transition-all duration-500 ${scrolled ? 'bg-white/95 backdrop-blur-md shadow-md py-3' : 'bg-transparent py-6'}`}>
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+          <div className="flex items-center space-x-2 cursor-pointer" onClick={(e) => window.scrollTo({top: 0, behavior: 'smooth'})}>
+            <div className={`p-2 rounded-lg ${scrolled ? 'bg-pink-600 text-white' : 'bg-white text-pink-600'}`}>
+              <Camera size={20} />
+            </div>
+            <span className={`text-xl font-serif tracking-tighter uppercase font-bold ${scrolled ? 'text-gray-900' : 'text-white'}`}>
+              Finesse <span className="font-light italic lowercase text-pink-500 font-serif">fotografia</span>
+            </span>
+          </div>
+          
+          <div className="hidden md:flex items-center space-x-10">
+            {['Portfólio', 'Serviços', 'Sobre'].map((item) => {
+              // Converte o nome do item para o ID correspondente sem acentos
+              const sectionId = item.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+              return (
+                <a 
+                  key={item} 
+                  href={`#${sectionId}`} 
+                  onClick={(e) => scrollToSection(e, sectionId)}
+                  className={`text-sm font-bold uppercase tracking-widest ${scrolled ? 'text-gray-600 hover:text-pink-600' : 'text-white/80 hover:text-white'} transition-colors cursor-pointer`}
+                >
+                  {item}
+                </a>
+              );
+            })}
+            <button onClick={() => setIsModalOpen(true)} className="bg-pink-600 hover:bg-pink-700 text-white px-7 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-pink-500/20 transition-all transform hover:-translate-y-1">
+              ORÇAMENTO
+            </button>
+          </div>
+
+          <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            {isMenuOpen ? <X className="text-gray-900" /> : <Menu className={scrolled ? 'text-gray-900' : 'text-white'} />}
+          </button>
+        </div>
+
+        {/* Menu Mobile */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-white fixed inset-0 z-40 flex flex-col items-center justify-center space-y-8 animate-in slide-in-from-right duration-300">
+            <button onClick={() => setIsMenuOpen(false)} className="absolute top-6 right-6 p-2"><X size={32}/></button>
+            {['Portfólio', 'Serviços', 'Sobre'].map((item) => {
+               const sectionId = item.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+               return (
+                <a key={item} href={`#${sectionId}`} onClick={(e) => scrollToSection(e, sectionId)} className="text-2xl font-serif text-gray-800">
+                  {item}
+                </a>
+               )
+            })}
+            <button onClick={() => { setIsModalOpen(true); setIsMenuOpen(false); }} className="bg-pink-600 text-white px-10 py-4 rounded-full font-bold">Solicitar Orçamento</button>
+          </div>
+        )}
+      </nav>
+
+      {/* --- HERO --- */}
+      <section className="relative h-screen flex items-center justify-center">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?q=80&w=2070')] bg-cover bg-center">
+          <div className="absolute inset-0 bg-black/50"></div>
+        </div>
+        <div className="relative z-10 text-center px-6 max-w-5xl">
+          <span className="text-pink-400 font-bold tracking-[0.3em] uppercase mb-4 block animate-in fade-in slide-in-from-bottom-4 duration-700">Momentos que ficam para sempre</span>
+          <h1 className="text-5xl md:text-8xl font-serif text-white mb-8 leading-none">
+            A beleza do real em <br/><span className="italic font-light">cada detalhe.</span>
+          </h1>
+          <div className="flex flex-col md:flex-row items-center justify-center gap-5">
+            <button onClick={() => setIsModalOpen(true)} className="w-full md:w-auto bg-white text-gray-900 hover:bg-pink-600 hover:text-white px-10 py-5 rounded-full text-lg font-bold transition-all duration-300 shadow-xl">
+              SOLICITAR DISPONIBILIDADE
+            </button>
+            <a href={whatsappUrl} target="_blank" className="w-full md:w-auto bg-green-500 text-white px-10 py-5 rounded-full text-lg font-bold flex items-center justify-center gap-2 hover:bg-green-600 transition-all shadow-xl">
+              <MessageCircle size={22} /> WHATSAPP DIRECT
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* --- SERVIÇOS --- */}
+      <section id="servicos" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <div className="max-w-2xl">
+              <h2 className="text-pink-600 font-bold tracking-widest uppercase text-sm mb-3">O que fazemos de melhor</h2>
+              <h3 className="text-4xl md:text-6xl font-serif leading-tight text-gray-900">Nossos Serviços & <br/>Experiências</h3>
+            </div>
+            <p className="text-gray-500 md:text-right max-w-sm">Especialistas em registrar o crescimento da sua família com pacotes sob medida.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Card 1 */}
+            <div className="group p-10 bg-gray-50 rounded-[2.5rem] hover:bg-pink-600 transition-all duration-500 border border-gray-100 hover:shadow-2xl hover:shadow-pink-200">
+              <div className="w-16 h-16 bg-white text-pink-600 rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform">
+                <Cake size={32} />
+              </div>
+              <h4 className="text-2xl font-bold mb-4 group-hover:text-white transition-colors">Festa Infantil</h4>
+              <p className="text-gray-600 mb-8 group-hover:text-pink-50 transition-colors leading-relaxed">
+                Cobertura completa do parabéns, decoração e a diversão espontânea das crianças. Sem limite de fotos entregues.
+              </p>
+              <ul className="space-y-3 mb-8 text-sm group-hover:text-white">
+                <li className="flex items-center gap-2 italic"><Clock size={14}/> 4 horas de cobertura</li>
+                <li className="flex items-center gap-2 italic"><Star size={14}/> Todas as fotos editadas</li>
+              </ul>
+              <button onClick={() => setIsModalOpen(true)} className="text-pink-600 font-bold group-hover:text-white flex items-center gap-2 hover:underline">
+                Saber preços <ChevronDown size={18} className="-rotate-90"/>
+              </button>
+            </div>
+
+            {/* Card 2 */}
+            <div className="group p-10 bg-gray-50 rounded-[2.5rem] hover:bg-pink-600 transition-all duration-500 border border-gray-100 hover:shadow-2xl hover:shadow-pink-200">
+              <div className="w-16 h-16 bg-white text-pink-600 rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform">
+                <Baby size={32} />
+              </div>
+              <h4 className="text-2xl font-bold mb-4 group-hover:text-white transition-colors">Batizados</h4>
+              <p className="text-gray-600 mb-8 group-hover:text-pink-50 transition-colors leading-relaxed">
+                Um registro solene e delicado da cerimônia e recepção familiar. Foco nos detalhes e na emoção do momento.
+              </p>
+              <ul className="space-y-3 mb-8 text-sm group-hover:text-white">
+                <li className="flex items-center gap-2 italic"><Clock size={14}/> Cerimônia + Almoço</li>
+                <li className="flex items-center gap-2 italic"><Star size={14}/> Álbum impresso opcional</li>
+              </ul>
+              <button onClick={() => setIsModalOpen(true)} className="text-pink-600 font-bold group-hover:text-white flex items-center gap-2 hover:underline">
+                Saber preços <ChevronDown size={18} className="-rotate-90"/>
+              </button>
+            </div>
+
+            {/* Card 3 */}
+            <div className="group p-10 bg-gray-50 rounded-[2.5rem] hover:bg-pink-600 transition-all duration-500 border border-gray-100 hover:shadow-2xl hover:shadow-pink-200">
+              <div className="w-16 h-16 bg-white text-pink-600 rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform">
+                <Users size={32} />
+              </div>
+              <h4 className="text-2xl font-bold mb-4 group-hover:text-white transition-colors">Lifestyle / Família</h4>
+              <p className="text-gray-600 mb-8 group-hover:text-pink-50 transition-colors leading-relaxed">
+                Ensaios externos ou no conforto do seu lar (Home Session). O dia a dia da família transformado em arte.
+              </p>
+              <ul className="space-y-3 mb-8 text-sm group-hover:text-white">
+                <li className="flex items-center gap-2 italic"><Clock size={14}/> 1h30 de ensaio</li>
+                <li className="flex items-center gap-2 italic"><Star size={14}/> Lookbook digital</li>
+              </ul>
+              <button onClick={() => setIsModalOpen(true)} className="text-pink-600 font-bold group-hover:text-white flex items-center gap-2 hover:underline">
+                Saber preços <ChevronDown size={18} className="-rotate-90"/>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- SOBRE (Adicionado para que o link do menu funcione) --- */}
+      <section id="sobre" className="py-24 bg-white border-t border-gray-50">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <div className="relative">
+             <div className="aspect-[4/5] bg-pink-100 rounded-[3rem] overflow-hidden rotate-3 absolute inset-0 -z-10"></div>
+             <img 
+               src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?q=80&w=1000&auto=format&fit=crop" 
+               alt="Fotógrafa Finesse" 
+               className="rounded-[3rem] shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000"
+             />
+          </div>
+          <div className="space-y-6">
+            <h2 className="text-4xl md:text-6xl font-serif leading-tight">Nossa essência é registrar a sua.</h2>
+            <p className="text-gray-600 text-lg leading-relaxed">
+              Na Finesse Fotografia, não apenas apertamos um botão. Nós buscamos o ângulo que conta uma história, a luz que emociona e o momento que você quer guardar para sempre.
+            </p>
+            <div className="grid grid-cols-2 gap-8 pt-6">
+               <div>
+                  <h4 className="text-3xl font-serif text-pink-600">5+</h4>
+                  <p className="text-sm text-gray-500 uppercase tracking-widest font-bold">Anos de experiência</p>
+               </div>
+               <div>
+                  <h4 className="text-3xl font-serif text-pink-600">500+</h4>
+                  <p className="text-sm text-gray-500 uppercase tracking-widest font-bold">Eventos registrados</p>
+               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- PORTFÓLIO --- */}
+      <section id="portfolio" className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h2 className="text-5xl font-serif mb-16">Galeria Finesse</h2>
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="relative overflow-hidden rounded-[2rem] shadow-lg group">
+                <img 
+                  src={`https://images.unsplash.com/photo-${1510000000000 + i * 123456}?q=80&w=800&auto=format&fit=crop`} 
+                  alt="Trabalho Finesse"
+                  className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* --- FAQ --- */}
+      <section className="py-24 bg-white">
+        <div className="max-w-3xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-serif">Dúvidas Frequentes</h2>
+            <div className="h-1 w-12 bg-pink-500 mx-auto mt-4"></div>
+          </div>
+          <div className="space-y-2">
+            <FAQItem question="Quanto tempo antes devo reservar?" answer="Recomendamos pelo menos 3 meses de antecedência para datas em finais de semana, que são as mais concorridas." />
+            <FAQItem question="Quantas fotos recebo por evento?" answer="Não limitamos fotos. Entregamos todas as imagens que ficaram boas e passaram pela nossa edição profissional." />
+            <FAQItem question="Como recebo minhas fotos?" answer="Através de uma galeria online exclusiva e protegida por senha, onde você pode baixar em alta resolução." />
+          </div>
+        </div>
+      </section>
+
+      {/* --- FOOTER --- */}
+      <footer className="bg-gray-900 text-white pt-24 pb-12">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col items-center text-center">
+          <div className="mb-12">
+            <Camera className="text-pink-500 mx-auto mb-4" size={40} />
+            <h4 className="text-3xl font-serif uppercase tracking-tighter">Finesse Fotografia</h4>
+            <p className="text-gray-500 mt-2 italic font-serif">Guardando seus melhores sorrisos.</p>
+          </div>
+          <div className="flex space-x-8 mb-16">
+            <a href="#" className="hover:text-pink-500 transition-colors"><Instagram size={24}/></a>
+            <a href="#" className="hover:text-green-500 transition-colors"><MessageCircle size={24}/></a>
+          </div>
+          <div className="text-gray-600 text-sm border-t border-gray-800 w-full pt-12">
+            <p>© 2025 Finesse Fotografia - Todos os direitos reservados.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* WHATSAPP FIXED */}
+      <a href={whatsappUrl} target="_blank" className="fixed bottom-8 right-8 z-[90] bg-green-500 text-white p-4 rounded-2xl shadow-2xl hover:scale-110 transition-all">
+        <MessageCircle size={30} />
+      </a>
+    </div>
+  );
+};
+
+export default App;
